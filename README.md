@@ -14,10 +14,10 @@ Am Ende soll ein OpenShift Cluster mit 3 Control-Planes (auch: Master Nodes) und
 
 ## Format der Doku
 
-Diese Dokumentation ist in Markdown geschrieben und setzt sich aus mehreren Markdown files im Ordner steps zusammen (pro Schritt eines). Jeder Schritt erhält eine Datei mit einer Nummer (`XX_<<NAME>>.md1`). Somit können neue Schritte schnell hinzugefügt werden. 
+Diese Dokumentation ist in Markdown geschrieben und setzt sich aus mehreren Markdown files im Ordner steps zusammen (pro Schritt eines). Jeder Schritt erhält eine Datei mit einer Nummer (`XX_<<NAME>>.md`). Somit können neue Schritte schnell hinzugefügt werden. 
 Jede Schrittdatei sollte nur Überschriften < h2 enthalten, wobei der Schritttitel am Beginn als h2 stehen sollte. 
 
-Zum bauen einfach das beigefügte Makefile ausführen, um mithilfe von pandoc die pdf/html Datei zu erzuegen:
+Zum bauen einfach das beigefügte Makefile ausführen, um mithilfe von pandoc die pdf/html Datei zu erzeugen:
 
 ```bash
 make html
@@ -27,7 +27,7 @@ make pdf
 make watch
 ```
 
-Anschließend sollte sich eine `OpenShift_with_Ansible_in_Disconnected_Environments.{html,pdf}` im aktuellen Verzeichnis befinden.
+Anschließend sollte sich eine `OpenShift_with_Ansible_in_Disconnected_Environments.{html,pdf}` Datei im aktuellen Verzeichnis befinden.
 
 ## Formuliereungen
 

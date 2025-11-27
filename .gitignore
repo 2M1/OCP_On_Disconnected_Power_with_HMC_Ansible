@@ -1,7 +1,6 @@
 # build artefacts
 *.html
 *.pdf
-!OpenShift_with_Ansible_in_Disconnected_Environments.html
 !OpenShift_with_Ansible_in_Disconnected_Environments.pdf
 
 *.mp4
