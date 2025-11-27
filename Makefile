@@ -1,6 +1,9 @@
 PANDOC = pandoc
 
-PANDOC_UNIVERSAL_FLAGS = --variable mainfont="Noto Sans Symbols" --variable monofont="JetbrainsMonoNL Nerd Font Mono" --toc --standalone
+TOC_TITLE = "Inhaltsverzeichnis"
+
+PANDOC_UNIVERSAL_FLAGS = --variable mainfont="Noto Sans Symbols" --variable monofont="JetbrainsMonoNL Nerd Font Mono" 
+PANDOC_UNIVERSAL_FLAGS += --toc --standalone -V toc-title=$(TOC_TITLE)
 PANDOC_PDF_FLAGS = --pdf-engine=lualatex
 PANDOC_UNIVERSAL_FILTER = 
 PANDOC_HTML_FILTER = $(PANDOC_UNIVERSAL_FILTER) --lua-filter filter/callouts.lua
