@@ -1,0 +1,31 @@
+PANDOC = pandoc
+
+PANDOC_UNIVERSAL_FLAGS = --variable mainfont="Noto Sans Symbols" --variable monofont="JetbrainsMonoNL Nerd Font Mono" --toc --standalone
+PANDOC_PDF_FLAGS = --pdf-engine=lualatex
+PANDOC_UNIVERSAL_FILTER = 
+PANDOC_HTML_FILTER = $(PANDOC_UNIVERSAL_FILTER) --lua-filter filter/callouts.lua
+PANDOC_PDF_FILTER = $(PANDOC_UNIVERSAL_FILTER)
+
+HTML_OUT = OpenShift_with_Ansible_in_Disconnected_Environments.html
+PDF_OUT = OpenShift_with_Ansible_in_Disconnected_Environments.pdf
+
+SOURCE_DIR = chapters/
+SOURCES = $(wildcard $(SOURCE_DIR)/*.md)
+
+pdf: $(PDF_OUT)
+html: $(HTML_OUT)
+
+%.html: $(SOURCES)
+	$(PANDOC) $(SOURCES) $(PANDOC_UNIVERSAL_FLAGS) $(PANDOC_HTML_FLAGS) -o $@ $(PANDOC_HTML_FILTER) 
+
+%.pdf: $(SOURCES)
+	$(PANDOC) $(SOURCES) $(PANDOC_UNIVERSAL_FLAGS) $(PANDOC_PDF_FLAGS) -o $@ $(PANDOC_PDF_FILTER)
+
+.PHONY: clean
+clean:
+	rm -f $(HTML_OUT)
+	rm -f $(PDF_OUT)
+
+.PHONY: watch
+watch:
+	find $(SOURCE_DIR) -name "*.md" | entr "make"
