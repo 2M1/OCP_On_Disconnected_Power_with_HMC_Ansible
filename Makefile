@@ -3,11 +3,11 @@ PANDOC = pandoc
 TOC_TITLE = "Inhaltsverzeichnis"
 
 PANDOC_UNIVERSAL_FLAGS = --variable mainfont="Noto Sans Symbols" --variable monofont="JetbrainsMonoNL Nerd Font Mono" 
-PANDOC_UNIVERSAL_FLAGS += --toc --standalone -V toc-title=$(TOC_TITLE)
+PANDOC_UNIVERSAL_FLAGS += --toc --standalone -V toc-title=$(TOC_TITLE) --toc-depth=2 --syntax-highlighting tango
 PANDOC_PDF_FLAGS = --pdf-engine=lualatex
 PANDOC_UNIVERSAL_FILTER = 
 PANDOC_HTML_FILTER = $(PANDOC_UNIVERSAL_FILTER) --lua-filter filter/callouts.lua
-PANDOC_PDF_FILTER = $(PANDOC_UNIVERSAL_FILTER)
+PANDOC_PDF_FILTER = $(PANDOC_UNIVERSAL_FILTER)  -H listings-setup.tex
 
 HTML_OUT = OpenShift_with_Ansible_in_Disconnected_Environments.html
 PDF_OUT = OpenShift_with_Ansible_in_Disconnected_Environments.pdf
