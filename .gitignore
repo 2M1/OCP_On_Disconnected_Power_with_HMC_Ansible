@@ -2,6 +2,7 @@
 *.html
 *.pdf
 !OpenShift_with_Ansible_in_Disconnected_Environments.pdf
+build/
 
 *.mp4
 
