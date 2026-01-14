@@ -82,7 +82,15 @@ Die Ignition Datei kann von der Cluster CLI mit folgendem Befehl generiert werde
 oc extract -n openshift-machine-api secret/worker-user-data-managed --keys=userData --to=- > worker.ign
 ```
 
-Diese Ignition Datei muss auf dem HTTP Server neben der bereits durch das Ansible Script erzeugten `boot-from-sda.ign` Datei abgelegt werden.
+Diese Ignition Datei muss auf dem HTTP Server neben der bereits durch das Ansible Script erzeugten `boot-from-sda.ign` Datei abgelegt werden. Auf einer Bastion-Node mit `httpd` wäre das unter `/var/www/html/`. Idealerweise bündeln wir alle DAteien für eine Version an Nodes (rhcos/Cluster) in einen Ordner:
+
+```sh
+mkdir /var/www/html/new-worker
+cp ./worker.ign /var/www/html/new-worker
+```
+
+Da die `boot-from-sda.ign` Datei für alle Knoten gleich ist, gehen wir davon aus, dass diese im Hauptordner des Servers (`/var/www/html`) liegt.
+
 
 2. Betriebssystem Dateien:
 
@@ -108,10 +116,10 @@ mount -o loop ./rhcos.iso $PWD/isomount
 In der Iso befindet sich der Ordner `/images/pxeboot`. In diesem befinden sich alle drei benötigten Dateien: Das RHCOS Image (elf) als `vmlinuz`, das initramfs als `initrd.img` und das Root-Dateisystem als `rootfs.img`. Diese drei Dateien werden in ein neues Verzeichnis unseres bereits bestehenden tftpboot Servers kopiert:
 
 ```sh
-mkdir /var/lib/tftboot/new-worker/
-cp isomount/images/pxeboot/vmlinuz /var/lib/tftboot/new-worker/rhcos-live-kernel
-cp isomount/images/pxeboot/rootfs.img /var/lib/tftboot/new-worker/rhcos-live-rootfs.img
-cp isomount/images/pxeboot/initrd /var/lib/tftboot/new-worker/rhcos-initramfs.img
+mkdir /var/lib/tftpboot/new-worker/
+cp isomount/images/pxeboot/vmlinuz /var/lib/tftpboot/new-worker/rhcos-live-kernel
+cp isomount/images/pxeboot/rootfs.img /var/lib/tftpboot/new-worker/rhcos-live-rootfs.img
+cp isomount/images/pxeboot/initrd /var/lib/tftpboot/new-worker/rhcos-initramfs.img
 ```
 
 Ist die RHCOS Version bekannt, so kann auch leicht verifiziert werden, dass diese im ISO vorgefundenen Dateien korrekt sind, indem von allen Dateien mittels `sha256sum <FILENAME>` der Hash-Wert berechnet und mit den Werten aus der `sha256sum.txt` des [jeweiligen online verfügbaren RHCOS Versions-Ordner](https://mirror.openshift.com/pub/openshift-v4/ppc64le/dependencies/rhcos/) verglichen wird.
@@ -141,14 +149,13 @@ Damit die LPAR erfolgreich einen Netboot durchführen kann, muss diese ihre vorg
 In den Grub-Eintrag werden auch alle Pfade zu den gerade eben abgelegten Dateien angegeben, damit diese geladen werden können.
 
 #### DHCPD
-\\
 
 Auf der Bastion Node liegt die Konfigurations-Datei für den `dhcpd` Server unter `/etc/dhcpd.conf`.
 In diesem muss folgender Block (mit den jeweiligen Ersetzungen) ergänzt werden. 
 Wurde vorher das Cluster wie in dieser Anleitung beschrieben via Ansible installiert, gibt es bereits einige Blöcke, die kopiert und angepasst werden können.
 Da wir hier jedoch manuell diesen erstellen, sollten die Blöcke mit `# ANSIBLE MANAGED BLOCK ...` nicht mit kopiert werden.
 
-```conf
+```ini
 host {{ HOSTNAME OF THE NEW LPAR/WORKER }} {
     hardware ethernet {{ NEW LPAR MAC ADDRESS }};
     fixed-address {{ NEW LPAR IP }};
@@ -157,7 +164,52 @@ host {{ HOSTNAME OF THE NEW LPAR/WORKER }} {
 }
 ```
 
+#### TFTP-Boot / GRUB
 
+Beim Booten der LPAR fragt diese nach der Anfrage an DHCP den dort publizierten tftp server an (Siehe `subnet > file` Option in der DHCPD Konfiguration). Auf diesem liegt eine generelle `grub.cfg` Datei für alle Nodes, in unserem Fall zu finden unter `/var/lib/tftp/boot/grub2/grub.cfg`.
+Dort muss ebenfalls ein Eintrag explizit für den Knoten hinzugefügt werden. In diesem Eintrag werden fast alle LPAR/System Infromationen aus [dem Kapitel zu notwendigen Informationen](#notwendige-informationen-zugänge-und-freigaben-zur-vorbereitung) als `LPAR_*` Variablen sowie die Namen der Ordner auf dem HTTP und TFTP-Server benötigt (Serverpfade).
+
+Dabei sind die Ordner/URLS folgenden Variablen zur Vereinfachung zugeordnet:
+
+- `KERNEL_FILE`: Der relative Pfad des Kernals ab dem TFTP-Boot Ordner (here: `/var/lib/tftpboot/new-worker/rhcos-live-kernel` => `KERNEL_FILE=new-worker/rhcos-live-kernel`)
+- `INITRAMFS`: Der relative Pfad des Initial RAM Filesystem ab dem TFTP-Boot Ordner (`new-worker/rhcos-initramfs.img`)
+- `ROOTFSURL`: Die URL des Root Dateisystems auf dem HTTP Server (`http://{{ BASTION_IP}}:8080/new-worker/rhcos-live-rootfs.img`)
+- `WORKER_IGN_URL`: Die URL der vom Cluster ausgegebenem Worker-Ignition Datei auf dem HTTPD-Server (hier: `http://{{ BASTION_IP }}:8080/new-worker/worker.ign`)
+- `SDA_IGN_URL`:  Die URL der allgemeinen SDA Boot Ignition Datei auf dem HTTPD-Server (hier: `http://{{ BASTION_IP }}:8080/boot-from-sda.ign`)
+
+Alle Variablen in `{{` und `}}` müssen dabei inklusive der Klammern ersetzt werden:
+
+```sh
+if [ ${net_default_mac} == {{ LPAR_MAC }}]; then
+    # NOTE: Die MAC Adresse muss zwingend klein geschrieben werden!!!
+    default=0
+    allback=1
+    timeout=1
+    menuentry "{{ LPAR_HOSTNAME }}" {
+        echo "Loading kernel ...."
+        linux {{ KERNEL_FILE }} ip={{ LPAR_IP }}::{{ LPAR_GATEWAY }}:{{ LPAR_NETMASK }}:{{ LPAR_HOSTNAME }}:insteth0:none nameserver={{ LPAR_DNS }} ifname=insteth0:{{ LPAR_MAC }} nameserver=rd.neednet=1 coreos.inst=yes coreos.inst.install_dev=/dev/sda ignition.platform.id=metal ignition.firstboot coreos.live.rootfs_url={{ ROOTFS_URL }} coreos.inst.ignition_url={{ WORKER_IGN_URL }} ignition.config.url={{ SDA_IGN_URL }}
+        echo "Loading initrd..."
+        initrd {{ INITRAMFS }}
+        # NOTE: Die 2 Doppelpunkte hinter {{ LPAR_IP }} sind korrekt.
+    }
+fi
+```
+
+Wenn alle Pfade/URLs exakt gleich zu dieser Dokumentation sind und wir Annehmen, dass die LPAR mit dem Hostnamen `"new-worker"` die MAC Addresse `aa:bb:cc:dd:ee:ff` hat, unter der IP `192.168.20.3` laufen soll, die Bastion LPAR unter `192.168.20.2` erreichbar ist, dort auch der DNS-Server läuft und die `.1` das Gateway darstellt, ergibt sich daraus folgender Eintrag:
+
+```sh
+if [ ${net_default_mac} == aa:bb:cc:dd:ee:ff]; then
+    default=0
+    allback=1
+    timeout=1
+    menuentry "new-worker" {
+        echo "Loading kernel ...."
+        linux new-worker/rhcos-live-kernel ip=192.168.20.3::192.168.20.1:255.255.255.0:new-worker:insteth0:none nameserver=192.168.20.2 ifname=insteth0:aa:bb:cc:ee:ff nameserver=rd.neednet=1 coreos.inst=yes coreos.inst.install_dev=/dev/sda ignition.platform.id=metal ignition.firstboot coreos.live.rootfs_url=http://192.168.20.2:8080/new-worker/rhcos-rootfs.img coreos.inst.ignition_url=http://192.168.20.2:8080/new-worker/worker.ign ignition.config.url=http://192.168.20.2:8080/boot-from-sda.ign
+        echo "Loading initrd..."
+        initrd new-worker/rhcos-initramfs.img
+    }
+fi
+```
 
 ## Installation
 

@@ -1,10 +1,6 @@
 PANDOC = pandoc
 
-TOC_TITLE = "Inhaltsverzeichnis"
-
-PANDOC_UNIVERSAL_FLAGS = --variable mainfont="Noto Sans Symbols" --variable monofont="JetbrainsMonoNL Nerd Font Mono" 
-PANDOC_UNIVERSAL_FLAGS += --toc --standalone -V toc-title=$(TOC_TITLE) --toc-depth=2 --syntax-highlighting tango
-PANDOC_UNIVERSAL_FLAGS += -V colorlinks=true -V linkcolor=gray -V urlcolor=blue -V toccolor=gray
+PANDOC_UNIVERSAL_FLAGS = --syntax-highlighting tango
 PANDOC_PDF_FLAGS = --pdf-engine=lualatex
 PANDOC_UNIVERSAL_FILTER =  --lua-filter filter/diagram.lua
 PANDOC_HTML_FILTER = $(PANDOC_UNIVERSAL_FILTER) --lua-filter filter/callouts.lua
