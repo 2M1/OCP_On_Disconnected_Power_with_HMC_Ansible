@@ -1,13 +1,36 @@
 
 # Bastion Node
 
+Dieses Kapitel befasst sich mit der Bastion Node. 
+In unserer Installation umfasst die Bastion Node alle Services (ausgenommen DNS) 
+die für eine OpenShift Installation außerhalb des Clusters zur Verfügung stehen müssen.
+In praktischen Umgebungen können diese Services auch auf verschiedene virtuelle Maschienen (VMs) aufgeteilt werden. 
+
+Da diese Installation mit Ansible automatisiert durchgeführt wird, werden einige Services durch dieses Installiert.  Services, die für die vom Script
+vorausgesetzt werden oder aufgrund der nicht vorgesehenen/
+
 ## httpd Server
+
+Um die Ignitiondateien für die automatische Installation und Anmeldung am Cluster bereitzustellen, wird ein HTTP Server benötigt. 
+Das Ansible script installiert dafür HTTPD auf der Bastion Node, startet diesen für den Port `8080` und würde mit 
+Internetverbindung alle notwendigen Dateien dorhin herunterladen/kopieren.
+
+Bei der Disconnected Installation müssen wir den Download überspringen und einige Dateien manuell an die richtige Stelle kopieren.
+Dafür werden folgende Pfade relevant sein:
+
+Der HTTPD Server stellt standardmäßig den Ordner `/var/www/html/` als Index bereit. Das Ansible Script erstellt dort für das Cluster einen
+Unterordner mit dem Clusternamen, um die Installation mehrer Cluster von der gleichen Bastion-Node zu vereinfachen. 
+Daher müssen alle bereitzustellenden Dateien nach `/var/www/html/{{ CLUSTERNAME }}` kopiert werden.
 
 ## Load balancer (haproxy)
 
+
+
 - TODO: Note on distributed proxies (on multiple RZs)
 
-## bootp server (dhcpd)
+## DHCP Server
+
+## bootp server (dhcpd & tftpboot)
 
 ## Mirror Registry (miniquay)
 
@@ -28,7 +51,7 @@ Diese
 
 
 
-### Images für auflisten
+### benötigte Images auflisten
 
 Um Images auf einem dedizierten Registry bereit zu stellen muss eventuell (so auch für Nexus) eine Liste aller notwendigen Images erstellt werden.
 

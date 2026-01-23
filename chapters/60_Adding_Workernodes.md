@@ -173,7 +173,7 @@ Dabei sind die Ordner/URLS folgenden Variablen zur Vereinfachung zugeordnet:
 
 - `KERNEL_FILE`: Der relative Pfad des Kernals ab dem TFTP-Boot Ordner (here: `/var/lib/tftpboot/new-worker/rhcos-live-kernel` => `KERNEL_FILE=new-worker/rhcos-live-kernel`)
 - `INITRAMFS`: Der relative Pfad des Initial RAM Filesystem ab dem TFTP-Boot Ordner (`new-worker/rhcos-initramfs.img`)
-- `ROOTFSURL`: Die URL des Root Dateisystems auf dem HTTP Server (`http://{{ BASTION_IP}}:8080/new-worker/rhcos-live-rootfs.img`)
+- `ROOTFSURL`: Die URL des Root Dateisystems auf dem HTTP Server (`http://{{ BASTION_IP }}:8080/new-worker/rhcos-live-rootfs.img`)
 - `WORKER_IGN_URL`: Die URL der vom Cluster ausgegebenem Worker-Ignition Datei auf dem HTTPD-Server (hier: `http://{{ BASTION_IP }}:8080/new-worker/worker.ign`)
 - `SDA_IGN_URL`:  Die URL der allgemeinen SDA Boot Ignition Datei auf dem HTTPD-Server (hier: `http://{{ BASTION_IP }}:8080/boot-from-sda.ign`)
 

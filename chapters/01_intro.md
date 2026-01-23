@@ -13,4 +13,11 @@ Aus keinem tieferen Grund außer vorhandener Erfahrungen und durchgeführter Tes
 Weitere Playbooks mit den selben Zielen können jedoch genauso gut zum Erfolg führen.
 
 
+## Openshift Version auswählen
+
+- Openshift LTS Versionen haben immer eine gerade mittlere Versionsnummer (e.g 4.16.xx oder 4.20.xx).[^lts-versions]
+[Liste der zertifizierten OpenShift Versionen nach Power Hardware.](https://catalog.redhat.com/en/search?searchType=Hardware&certified_architectures=ppc64le)
+
+[^lts-versions]: [https://access.redhat.com/support/policy/updates/openshift](https://access.redhat.com/support/policy/updates/openshift)
+
 \clearpage

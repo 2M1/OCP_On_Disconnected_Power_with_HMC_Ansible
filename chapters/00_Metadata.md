@@ -1,5 +1,6 @@
 ---
 title: Installation eines OpenShift Clusters in einer disconnected Umgebung mit Ansible
+subtitle: "Stand: \\today"
 # TOC:
 toc: true
 toc-title: "Inhaltsverzeichnis"

@@ -8,7 +8,15 @@ In diesem Kapitel werden Softwarecomponenten, CLI-Tools und andere Abhängigkeit
 Um vorab alle notwendigen Ports/Netzwerkverbindungen einrichten zu können (VLANs, etc.) ist hier eine Liste mit allen Ports/Verbindungen die für die Installation der Abhängigkeiten und des Clusters selber notwendig sind. 
 Dies beinhaltet natürlich noch keine nicht-http Ports, die für spezifische Anwendungen auf dem Cluster benötigt werden.
 
+TODO: Liste
 
+Weiterhin baut das Cluster zwei große interne Overlaynetworks auf: Das Servicenetwork und das Clusternetwork. Dafür müssen 2 IP-Adressbereiche gestellt werden. Diese sollten aus [privaten IP-Adressen]() bestehen und in diesen sollten sich keine anderen LPARs/VMs oder ähnliches befinden.
+
+Aufgrund des hohen Bedarfs an Adressen, wird für das Clusternetwork typischerweise eine 14 Bit Netzmaske verwendet (Standard Netzwerk ist `10.128.0.0/14`) und für das Servicenetwork eine 16 Bit Maske. Diese sollten im Idealfall auch nicht zu nahe aneinander liegen, da bei Bedarf die Netzwerke des Clusters nur vergrößert werden können.
+
+Zur [leichteren Kalkulation gibt es diesen Calculator von redhat](https://access.redhat.com/labs/ocpnc/). Damit können die Anzahl an möglichen Pods und Nodes berechnet, sowie mögliche Konfilkte bei der Netzauswahl angezeigt werden.
+
+TODO: zusammenlegen / genaure abgrenzen zu [#netzwerk](#netzwerk)
 
 ## CLI-Tools Cluster-installation und Cluster-management
 
@@ -56,4 +64,18 @@ Testweise können mit `oc plugin list` alle installierten und verfügbaren Plugi
 https://github.com/vagfed/ocp-ppc-install/tree/main/
 
 ## MiniQuay / MirrorRegistry
+
+In einem disconnected Network wird eine Quelle ("Registry") zum bereitstellen der OCI Images benötigt. Existiert noch keine, kann eine RedHat MiniQuay schnell auf einer LPAR installiert werden um zumindest temporär als Registry zu dienen. Alternativ kann auch ein docker kompatibles Registry (wie das docker eigene) manuell installiert werden.
+
+### MiniQuay Installer
+
+Da die MiniQuay für disconnected Installationen gemacht ist, finden sich alle notwendigen DAteien für die Installation dieser in einer einzigen Binary verpackt in einer `.tar` Datei wieder. Diese kann 
+
+hier heruntergeladen werden:  [https://console.redhat.com/openshift/downloads](https://console.redhat.com/openshift/downloads). 
+
+Das `mirror-registry` Tool befindet sich unter "OpenShift disconnected installation tools". Wichtig: Hier muss noch die richtige Architektur (`ppc64le`) ausgewählt werden, da wir das Registry in dieser Anleitung ebenfalls auf der Bastion Node laufen lassen.
+
+### Docker Registry
+
+#### Import und Export von Images mit podman
 

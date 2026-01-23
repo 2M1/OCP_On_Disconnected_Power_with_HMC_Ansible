@@ -7,11 +7,19 @@
 
 - mögliche reentry tasks
 
+### Variablen definieren
+
+- MAC Adressen müssen klein geschrieben werden! => Sonst kein grub matching mit MAC => kein Boot CoreOS der LPARs 
+
 ## Manuelle HMC Intervention
 
 ### LPAR net boot mit bootp
 
 ## Debuggen des Cluster bootstrap prozesses
+
+### Ignition Datei verifizieren (insb. bei manuellen änderungen)
+
+siehe Verifikations Tool unter [https://github.com/coreos/ignition/releases](https://github.com/coreos/ignition/releases).
 
 ### cluster-LPAR Logs auslesen
 
